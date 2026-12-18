@@ -1,0 +1,3064 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Денежный калькулятор — все валюты мира, курсы и листики</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    :root[data-resolved-theme="dark"] {
+      --bg: #0e0f12;
+      --surface: #15171c;
+      --surface-2: #1c1f26;
+      --surface-3: #242832;
+      --border: #262a34;
+      --border-hover: #353a47;
+      --text: #e6e8ec;
+      --text-secondary: #9aa1ad;
+      --text-muted: #69707d;
+      --accent: #c5b699;
+      --accent-dim: rgba(197, 182, 153, 0.12);
+      --accent-border: rgba(197, 182, 153, 0.28);
+      --sage: #8da89b;
+      --sage-dim: rgba(141, 168, 155, 0.12);
+      --rose: #bf8b8b;
+      --rose-dim: rgba(191, 139, 139, 0.12);
+      --badge-border: rgba(255, 255, 255, 0.08);
+      --badge-text: #e6e8ec;
+      --row-active-bg: #1f2128;
+      --shadow-dropdown: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --modal-backdrop: rgba(8, 9, 12, 0.72);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    :root[data-resolved-theme="light"] {
+      --bg: #f3f2ee;
+      --surface: #fbfaf7;
+      --surface-2: #f0eee8;
+      --surface-3: #e5e2da;
+      --border: #dfdbd2;
+      --border-hover: #c9c3b8;
+      --text: #222428;
+      --text-secondary: #585d66;
+      --text-muted: #828791;
+      --accent: #826d49;
+      --accent-dim: rgba(130, 109, 73, 0.12);
+      --accent-border: rgba(130, 109, 73, 0.32);
+      --sage: #4a6f5f;
+      --sage-dim: rgba(74, 111, 95, 0.11);
+      --rose: #9a5555;
+      --rose-dim: rgba(154, 85, 85, 0.11);
+      --badge-border: rgba(34, 36, 40, 0.12);
+      --badge-text: #26282e;
+      --row-active-bg: #ece8de;
+      --shadow-dropdown: 0 14px 34px rgba(34, 36, 40, 0.14);
+      --modal-backdrop: rgba(34, 36, 40, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Currency Picker (shared styles for main & compare pickers) */
+    .currency-picker {
+      position: relative;
+    }
+
+    .currency-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .currency-btn:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-2);
+    }
+
+    .currency-btn.compact {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      background: var(--surface-2);
+    }
+
+    .currency-code-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .currency-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 310px;
+      max-width: calc(100vw - 32px);
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-dropdown);
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .currency-dropdown.left-align {
+      left: 0;
+      right: auto;
+    }
+
+    @media (max-width: 600px) {
+      .currency-dropdown {
+        left: 0;
+        right: auto;
+      }
+    }
+
+    .currency-search-wrap {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .currency-search {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .currency-search:focus {
+      border-color: var(--accent-border);
+    }
+
+    .currency-search::placeholder {
+      color: var(--text-muted);
+    }
+
+    .currency-list {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .currency-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .currency-option:hover {
+      background: var(--surface-2);
+    }
+
+    .currency-option.selected {
+      background: var(--surface-3);
+      color: var(--accent);
+    }
+
+    .currency-option-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .currency-option-sym {
+      width: 28px;
+      text-align: center;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .currency-option-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .currency-option-code {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .summary-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .summary-total {
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .summary-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .summary-breakdown span strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Exchange Rate Comparison Bar */
+    .compare-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .compare-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .compare-result {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--sage);
+      letter-spacing: -0.01em;
+    }
+
+    .compare-rate-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .rate-input {
+      width: 84px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+    }
+
+    .rate-input:focus {
+      border-color: var(--accent-border);
+    }
+
+    .rate-status-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .rate-status-pill.live {
+      color: var(--sage);
+      border-color: rgba(141, 168, 155, 0.25);
+      background: var(--sage-dim);
+    }
+
+    .rate-status-pill.custom {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-dim);
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-accent {
+      background: var(--accent-dim);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background: rgba(197, 182, 153, 0.2);
+      border-color: rgba(197, 182, 153, 0.4);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    /* Two-column grid for Counter */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .denom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .denom-row {
+      display: grid;
+      grid-template-columns: minmax(115px, 1.15fr) auto minmax(80px, 0.85fr);
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .denom-row.has-count {
+      border-color: var(--accent-border);
+      background: var(--row-active-bg);
+    }
+
+    .denom-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .note-badge {
+      width: 46px;
+      height: 26px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      border: 1px solid var(--badge-border);
+      color: var(--badge-text);
+    }
+
+    .coin-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+      border: 1px solid var(--badge-border);
+      color: var(--badge-text);
+      margin: 0 9px;
+    }
+
+    .leaf-badge {
+      width: 34px;
+      height: 28px;
+      border-radius: 14px 4px 14px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      border: 1px solid rgba(141, 168, 155, 0.25);
+      color: var(--text);
+      margin: 0 6px;
+    }
+
+    .denom-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .step-btn:active {
+      background: var(--border);
+    }
+
+    .qty-input {
+      width: 48px;
+      height: 32px;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .denom-subtotal {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .denom-row.has-count .denom-subtotal {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Cashier Mode */
+    .cashier-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .cashier-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .subtabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 16px;
+    }
+
+    .subtab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .money-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .money-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 46px 11px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .money-input:focus {
+      border-color: var(--accent-border);
+    }
+
+    .money-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .currency-suffix {
+      position: absolute;
+      right: 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--surface-3);
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+
+    /* Denominations filter in cashier mode */
+    .filter-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .filter-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .filter-toggle-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .denom-toggle {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .denom-toggle.enabled {
+      background: var(--surface-3);
+      border-color: var(--border-hover);
+      color: var(--text);
+    }
+
+    /* Change Output */
+    .change-status {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .change-status.ok {
+      background: var(--sage-dim);
+      border-color: rgba(141, 168, 155, 0.25);
+    }
+
+    .change-status.warn {
+      background: var(--rose-dim);
+      border-color: rgba(191, 139, 139, 0.25);
+    }
+
+    .change-status-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .change-status-amount {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .change-status.ok .change-status-amount {
+      color: var(--sage);
+    }
+
+    .change-status.warn .change-status-amount {
+      color: var(--rose);
+    }
+
+    .change-status-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .change-converted {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+
+    .change-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .change-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .change-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .change-item-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .count-pill {
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    :root[data-resolved-theme="light"] .note-badge,
+    :root[data-resolved-theme="light"] .coin-badge,
+    :root[data-resolved-theme="light"] .leaf-badge {
+      background: var(--surface-3) !important;
+      color: var(--text) !important;
+      border-color: var(--border-hover) !important;
+    }
+
+    /* Theme switcher */
+    .theme-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .theme-btn:hover {
+      color: var(--text);
+    }
+
+    .theme-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    /* Footer utility bar for sync & full reset */
+    .utility-bar {
+      margin-top: 20px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .utility-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sage);
+      flex-shrink: 0;
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: rgba(191, 139, 139, 0.25);
+      color: var(--rose);
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--rose-dim);
+      border-color: rgba(191, 139, 139, 0.45);
+    }
+
+    /* In-page Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-dropdown);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .sync-textarea {
+      width: 100%;
+      min-height: 86px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .sync-textarea:focus {
+      border-color: var(--accent-border);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .modal-actions.split {
+      justify-content: space-between;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-3);
+      border: 1px solid var(--border-hover);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" id="brand-icon">₽</div>
+        <div>
+          <div class="brand-title">Денежный калькулятор</div>
+          <div class="brand-sub" id="brand-sub">Российский рубль (RUB) • Все купюры, монеты и касса</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="currency-picker" id="currency-picker">
+          <button type="button" class="currency-btn" id="currency-picker-btn" aria-expanded="false">
+            <span id="current-currency-name">Российский рубль</span>
+            <span class="currency-code-pill" id="current-currency-code">RUB</span>
+            <span style="color: var(--text-muted); font-size: 10px;">▼</span>
+          </button>
+          <div class="currency-dropdown hidden" id="currency-dropdown">
+            <div class="currency-search-wrap">
+              <input type="text" class="currency-search" id="currency-search" placeholder="Поиск валюты или «листики»..." />
+            </div>
+            <div class="currency-list" id="currency-list"></div>
+          </div>
+        </div>
+
+        <div class="theme-switch" role="group" aria-label="Тема оформления">
+          <button type="button" class="theme-btn" data-theme-choice="light" title="Светлая тема">☀️</button>
+          <button type="button" class="theme-btn" data-theme-choice="dark" title="Тёмная тема">🌙</button>
+          <button type="button" class="theme-btn active" data-theme-choice="system" title="Как в системе">💻</button>
+        </div>
+
+        <nav class="tabs" aria-label="Режимы работы">
+          <button type="button" class="tab-btn active" id="tab-counter">Подсчёт суммы</button>
+          <button type="button" class="tab-btn" id="tab-cashier">Режим кассы (сдача)</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- VIEW 1: COUNTER -->
+    <section id="view-counter">
+      <div class="summary-card">
+        <div class="summary-top">
+          <div class="summary-main">
+            <div class="summary-label">Общая сумма</div>
+            <div class="summary-total tabular" id="counter-total">0,00 ₽</div>
+            <div class="summary-breakdown tabular">
+              <span><span id="label-notes-word">Купюрами</span>: <strong id="counter-notes-sum">0 ₽</strong> (<span id="counter-notes-count">0</span> шт.)</span>
+              <span><span id="label-coins-word">Монетами</span>: <strong id="counter-coins-sum">0,00 ₽</strong> (<span id="counter-coins-count">0</span> шт.)</span>
+            </div>
+          </div>
+          <div class="summary-actions">
+            <button type="button" class="btn btn-accent" id="btn-to-cashier">Передать в кассу →</button>
+            <button type="button" class="btn" id="btn-copy-total">Копировать</button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-counter">Сбросить</button>
+          </div>
+        </div>
+
+        <!-- Currency Comparison & Exchange Rate Bar -->
+        <div class="compare-bar">
+          <div class="compare-left">
+            <span style="font-size: 12px; color: var(--text-muted);">В сравнении с:</span>
+            <div class="currency-picker" id="compare-picker">
+              <button type="button" class="currency-btn compact" id="compare-picker-btn" aria-expanded="false">
+                <span id="compare-currency-name">Доллар США</span>
+                <span class="currency-code-pill" id="compare-currency-code">USD</span>
+                <span style="color: var(--text-muted); font-size: 9px;">▼</span>
+              </button>
+              <div class="currency-dropdown left-align hidden" id="compare-dropdown">
+                <div class="currency-search-wrap">
+                  <input type="text" class="currency-search" id="compare-search" placeholder="Валюта сравнения или «листики»..." />
+                </div>
+                <div class="currency-list" id="compare-list"></div>
+              </div>
+            </div>
+            <div class="compare-result tabular" id="compare-total">≈ 0,00 $</div>
+          </div>
+
+          <div class="compare-rate-box">
+            <span class="tabular">1 <span id="rate-from-code">RUB</span> =</span>
+            <input type="text" inputmode="decimal" class="rate-input tabular" id="input-custom-rate" aria-label="Курс обмена" />
+            <span id="rate-to-code">USD</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="btn-reset-rate" title="Сбросить к рыночному курсу">Авто</button>
+            <button type="button" class="btn btn-sm" id="btn-refresh-rates" title="Обновить курсы онлайн">↻ Курсы</button>
+            <span class="rate-status-pill" id="rate-status-pill">базовые</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" id="panel-notes-title">Купюры (банкноты)</span>
+            <span class="panel-meta tabular" id="panel-notes-meta">0 шт. • 0 ₽</span>
+          </div>
+          <div class="denom-list" id="notes-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title" id="panel-coins-title">Монеты</span>
+            <span class="panel-meta tabular" id="panel-coins-meta">0 шт. • 0,00 ₽</span>
+          </div>
+          <div class="denom-list" id="coins-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CASHIER -->
+    <section id="view-cashier" class="hidden">
+      <div class="cashier-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Данные расчёта</span>
+            <button type="button" class="filter-toggle-link" id="btn-clear-cashier">Очистить</button>
+          </div>
+
+          <div class="subtabs" aria-label="Способ расчёта сдачи">
+            <button type="button" class="subtab-btn active" id="subtab-purchase">Покупка и оплата</button>
+            <button type="button" class="subtab-btn" id="subtab-direct">Сразу сумма сдачи</button>
+          </div>
+
+          <!-- Submode A: Purchase + Paid -->
+          <div id="cashier-purchase-fields">
+            <div class="field-group">
+              <label class="field-label" for="input-cost">
+                <span>Стоимость покупки</span>
+              </label>
+              <div class="money-input-wrap">
+                <input type="text" inputmode="decimal" class="money-input tabular" id="input-cost" placeholder="0,00" />
+                <span class="currency-suffix" id="suffix-cost">₽</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="input-paid">
+                <span>Дано покупателем</span>
+                <button type="button" class="filter-toggle-link" id="btn-pull-counter">Взять из подсчёта</button>
+              </label>
+              <div class="money-input-wrap">
+                <input type="text" inputmode="decimal" class="money-input tabular" id="input-paid" placeholder="0,00" />
+                <span class="currency-suffix" id="suffix-paid">₽</span>
+              </div>
+              <div class="quick-chips" id="quick-chips-container"></div>
+            </div>
+          </div>
+
+          <!-- Submode B: Direct Change Amount -->
+          <div id="cashier-direct-fields" class="hidden">
+            <div class="field-group">
+              <label class="field-label" for="input-direct-change">
+                <span>Сколько нужно выдать сдачи</span>
+              </label>
+              <div class="money-input-wrap">
+                <input type="text" inputmode="decimal" class="money-input tabular" id="input-direct-change" placeholder="0,00" />
+                <span class="currency-suffix" id="suffix-direct">₽</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-box">
+            <div class="filter-header">
+              <span class="filter-title">Доступные в кассе номиналы</span>
+              <button type="button" class="filter-toggle-link" id="btn-enable-all-denoms">Включить все</button>
+            </div>
+            <div class="filter-chips" id="cashier-denom-filters"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Выдача сдачи</span>
+            <span class="panel-meta tabular" id="change-pieces-meta"></span>
+          </div>
+
+          <div class="change-status" id="change-status-box">
+            <div class="change-status-label" id="change-status-label">К выдаче</div>
+            <div class="change-status-amount tabular" id="change-status-amount">0,00 ₽</div>
+            <div class="change-status-sub" id="change-status-sub">Введите сумму покупки и внесённые деньги</div>
+            <div class="change-converted tabular hidden" id="change-converted"></div>
+          </div>
+
+          <div id="change-breakdown-container">
+            <div class="empty-state">Здесь появится точный список номиналов для сдачи</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="utility-bar">
+      <div class="utility-info">
+        <span class="save-dot"></span>
+        <span id="save-status-text">Автосохранение включено</span>
+      </div>
+      <div class="utility-actions">
+        <button type="button" class="btn btn-sm" id="btn-open-sync">Перенос на другое устройство</button>
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="btn-reset-all">Сбросить всё</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sync / Cross-device Transfer Modal -->
+  <div class="modal-backdrop hidden" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="sync-modal-title">Перенос данных на другое устройство</h2>
+        <button type="button" class="modal-close" id="sync-modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <p class="modal-desc">На этом устройстве все данные сохраняются автоматически в браузере. Чтобы открыть те же значения на другом устройстве, скопируйте код переноса (или скачайте файл) и вставьте его там.</p>
+      <textarea class="sync-textarea" id="sync-code-input" placeholder="Здесь появится код сохранения или вставьте код с другого устройства..."></textarea>
+      <div class="modal-actions split">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="btn btn-sm" id="btn-export-file">Скачать файл</button>
+          <button type="button" class="btn btn-sm" id="btn-import-file">Загрузить файл</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" class="hidden" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="btn btn-sm" id="btn-copy-sync-code">Копировать код</button>
+          <button type="button" class="btn btn-sm btn-accent" id="btn-apply-sync-code">Применить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="reset-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card" style="max-width: 390px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="reset-modal-title">Сбросить все значения?</h2>
+        <button type="button" class="modal-close" id="reset-modal-close" aria-label="Закрыть">×</button>
+      </div>
+      <p class="modal-desc">Обнулятся все купюры и монеты во всех валютах, поля кассы и свой курс обмена. Тема оформления сохранится.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-sm" id="btn-cancel-reset">Отмена</button>
+        <button type="button" class="btn btn-sm btn-danger-ghost" id="btn-confirm-reset-all">Да, сбросить всё</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Скопировано</div>
+
+  <script>
+    (function () {
+      // Custom detailed denomination profiles for major currencies + Tree Leaves
+      const CUSTOM_PROFILES = {
+        RUB: {
+          code: 'RUB',
+          name: 'Российский рубль',
+          symbol: '₽',
+          decimals: 2,
+          notesTitle: 'Купюры (банкноты)',
+          coinsTitle: 'Монеты',
+          notesWord: 'Купюрами',
+          coinsWord: 'Монетами',
+          denoms: [
+            { id: 'n5000', type: 'note', units: 500000, label: '5 000 ₽', short: '5000', bg: '#2b2424' },
+            { id: 'n2000', type: 'note', units: 200000, label: '2 000 ₽', short: '2000', bg: '#222831' },
+            { id: 'n1000', type: 'note', units: 100000, label: '1 000 ₽', short: '1000', bg: '#202b2a' },
+            { id: 'n500',  type: 'note', units: 50000,  label: '500 ₽',   short: '500',  bg: '#28242e' },
+            { id: 'n200',  type: 'note', units: 20000,  label: '200 ₽',   short: '200',  bg: '#212a24' },
+            { id: 'n100',  type: 'note', units: 10000,  label: '100 ₽',   short: '100',  bg: '#2b2722' },
+            { id: 'n50',   type: 'note', units: 5000,   label: '50 ₽',    short: '50',   bg: '#22262c' },
+            { id: 'n10',   type: 'note', units: 1000,   label: '10 ₽',    short: '10',   bg: '#282722' },
+            { id: 'n5',    type: 'note', units: 500,    label: '5 ₽',     short: '5',    bg: '#222824' },
+            { id: 'c10r',  type: 'coin', units: 1000,   label: '10 ₽',    short: '10₽',  bg: '#2d2a22' },
+            { id: 'c5r',   type: 'coin', units: 500,    label: '5 ₽',     short: '5₽',   bg: '#26282e' },
+            { id: 'c2r',   type: 'coin', units: 200,    label: '2 ₽',     short: '2₽',   bg: '#26282e' },
+            { id: 'c1r',   type: 'coin', units: 100,    label: '1 ₽',     short: '1₽',   bg: '#26282e' },
+            { id: 'c50k',  type: 'coin', units: 50,     label: '50 коп.', short: '50к',  bg: '#2b2821' },
+            { id: 'c10k',  type: 'coin', units: 10,     label: '10 коп.', short: '10к',  bg: '#2b2821' },
+            { id: 'c5k',   type: 'coin', units: 5,      label: '5 коп.',  short: '5к',   bg: '#26272b' },
+            { id: 'c1k',   type: 'coin', units: 1,      label: '1 коп.',  short: '1к',   bg: '#26272b' }
+          ]
+        },
+        LEAF: {
+          code: 'LEAF',
+          name: 'Листики деревьев',
+          symbol: '🍃',
+          decimals: 1,
+          notesTitle: 'Крупные листья',
+          coinsTitle: 'Мелкие листики и почки',
+          notesWord: 'Крупными',
+          coinsWord: 'Мелкими',
+          isLeaf: true,
+          denoms: [
+            { id: 'l100', type: 'note', units: 1000, label: 'Дубовый (100)',    short: '100',  bg: '#232c24' },
+            { id: 'l50',  type: 'note', units: 500,  label: 'Кленовый (50)',    short: '50',   bg: '#2d2521' },
+            { id: 'l20',  type: 'note', units: 200,  label: 'Каштановый (20)',  short: '20',   bg: '#282a21' },
+            { id: 'l10',  type: 'note', units: 100,  label: 'Берёзовый (10)',   short: '10',   bg: '#222b26' },
+            { id: 'l5',   type: 'note', units: 50,   label: 'Липовый (5)',      short: '5',    bg: '#262b22' },
+            { id: 'l2',   type: 'coin', units: 20,   label: 'Осиновый (2)',     short: '2',    bg: '#2a2622' },
+            { id: 'l1',   type: 'coin', units: 10,   label: 'Ивовый (1)',       short: '1',    bg: '#212925' },
+            { id: 'l05',  type: 'coin', units: 5,    label: 'Половинка (0,5)',  short: '0.5',  bg: '#272924' },
+            { id: 'l01',  type: 'coin', units: 1,    label: 'Почка (0,1)',      short: '0.1',  bg: '#25262b' }
+          ]
+        },
+        USD: {
+          code: 'USD',
+          name: 'Доллар США',
+          symbol: '$',
+          decimals: 2,
+          denoms: [
+            { id: 'n100', type: 'note', units: 10000, label: '100 $', short: '100', bg: '#212a24' },
+            { id: 'n50',  type: 'note', units: 5000,  label: '50 $',  short: '50',  bg: '#26252b' },
+            { id: 'n20',  type: 'note', units: 2000,  label: '20 $',  short: '20',  bg: '#222925' },
+            { id: 'n10',  type: 'note', units: 1000,  label: '10 $',  short: '10',  bg: '#2a2722' },
+            { id: 'n5',   type: 'note', units: 500,   label: '5 $',   short: '5',   bg: '#282429' },
+            { id: 'n2',   type: 'note', units: 200,   label: '2 $',   short: '2',   bg: '#212824' },
+            { id: 'n1',   type: 'note', units: 100,   label: '1 $',   short: '1',   bg: '#232824' },
+            { id: 'c100', type: 'coin', units: 100,   label: '1 $',   short: '1$',  bg: '#2b2821' },
+            { id: 'c50',  type: 'coin', units: 50,    label: '50 ¢',  short: '50¢', bg: '#26282e' },
+            { id: 'c25',  type: 'coin', units: 25,    label: '25 ¢',  short: '25¢', bg: '#26282e' },
+            { id: 'c10',  type: 'coin', units: 10,    label: '10 ¢',  short: '10¢', bg: '#26282e' },
+            { id: 'c5',   type: 'coin', units: 5,     label: '5 ¢',   short: '5¢',  bg: '#26282e' },
+            { id: 'c1',   type: 'coin', units: 1,     label: '1 ¢',   short: '1¢',  bg: '#2b2522' }
+          ]
+        },
+        EUR: {
+          code: 'EUR',
+          name: 'Евро',
+          symbol: '€',
+          decimals: 2,
+          denoms: [
+            { id: 'n500', type: 'note', units: 50000, label: '500 €', short: '500', bg: '#28232c' },
+            { id: 'n200', type: 'note', units: 20000, label: '200 €', short: '200', bg: '#2b2820' },
+            { id: 'n100', type: 'note', units: 10000, label: '100 €', short: '100', bg: '#212a24' },
+            { id: 'n50',  type: 'note', units: 5000,  label: '50 €',  short: '50',  bg: '#2b2521' },
+            { id: 'n20',  type: 'note', units: 2000,  label: '20 €',  short: '20',  bg: '#21272e' },
+            { id: 'n10',  type: 'note', units: 1000,  label: '10 €',  short: '10',  bg: '#2b2324' },
+            { id: 'n5',   type: 'note', units: 500,   label: '5 €',   short: '5',   bg: '#25272a' },
+            { id: 'c200', type: 'coin', units: 200,   label: '2 €',   short: '2€',  bg: '#2b2822' },
+            { id: 'c100', type: 'coin', units: 100,   label: '1 €',   short: '1€',  bg: '#2b2822' },
+            { id: 'c50',  type: 'coin', units: 50,    label: '50 c',  short: '50c', bg: '#2a2821' },
+            { id: 'c20',  type: 'coin', units: 20,    label: '20 c',  short: '20c', bg: '#2a2821' },
+            { id: 'c10',  type: 'coin', units: 10,    label: '10 c',  short: '10c', bg: '#2a2821' },
+            { id: 'c5',   type: 'coin', units: 5,     label: '5 c',   short: '5c',  bg: '#2a2421' },
+            { id: 'c2',   type: 'coin', units: 2,     label: '2 c',   short: '2c',  bg: '#2a2421' },
+            { id: 'c1',   type: 'coin', units: 1,     label: '1 c',   short: '1c',  bg: '#2a2421' }
+          ]
+        },
+        GBP: {
+          code: 'GBP',
+          name: 'Фунт стерлингов',
+          symbol: '£',
+          decimals: 2,
+          denoms: [
+            { id: 'n50',  type: 'note', units: 5000, label: '50 £', short: '50',  bg: '#2b2424' },
+            { id: 'n20',  type: 'note', units: 2000, label: '20 £', short: '20',  bg: '#27232c' },
+            { id: 'n10',  type: 'note', units: 1000, label: '10 £', short: '10',  bg: '#2b2621' },
+            { id: 'n5',   type: 'note', units: 500,  label: '5 £',  short: '5',   bg: '#21292a' },
+            { id: 'c200', type: 'coin', units: 200,  label: '2 £',  short: '2£',  bg: '#2b2822' },
+            { id: 'c100', type: 'coin', units: 100,  label: '1 £',  short: '1£',  bg: '#2b2822' },
+            { id: 'c50',  type: 'coin', units: 50,   label: '50 p', short: '50p', bg: '#26282e' },
+            { id: 'c20',  type: 'coin', units: 20,   label: '20 p', short: '20p', bg: '#26282e' },
+            { id: 'c10',  type: 'coin', units: 10,   label: '10 p', short: '10p', bg: '#26282e' },
+            { id: 'c5',   type: 'coin', units: 5,    label: '5 p',  short: '5p',  bg: '#26282e' },
+            { id: 'c2',   type: 'coin', units: 2,    label: '2 p',  short: '2p',  bg: '#2a2421' },
+            { id: 'c1',   type: 'coin', units: 1,    label: '1 p',  short: '1p',  bg: '#2a2421' }
+          ]
+        },
+        CNY: {
+          code: 'CNY',
+          name: 'Китайский юань',
+          symbol: '¥',
+          decimals: 2,
+          denoms: [
+            { id: 'n100', type: 'note', units: 10000, label: '100 ¥',   short: '100', bg: '#2b2325' },
+            { id: 'n50',  type: 'note', units: 5000,  label: '50 ¥',    short: '50',  bg: '#202a27' },
+            { id: 'n20',  type: 'note', units: 2000,  label: '20 ¥',    short: '20',  bg: '#2a2621' },
+            { id: 'n10',  type: 'note', units: 1000,  label: '10 ¥',    short: '10',  bg: '#21272d' },
+            { id: 'n5',   type: 'note', units: 500,   label: '5 ¥',     short: '5',   bg: '#27232b' },
+            { id: 'n1',   type: 'note', units: 100,   label: '1 ¥',     short: '1',   bg: '#232924' },
+            { id: 'c100', type: 'coin', units: 100,   label: '1 ¥',     short: '1¥',  bg: '#26282e' },
+            { id: 'c50',  type: 'coin', units: 50,    label: '5 цзяо',  short: '5角', bg: '#2b2821' },
+            { id: 'c10',  type: 'coin', units: 10,    label: '1 цзяо',  short: '1角', bg: '#26282e' }
+          ]
+        },
+        JPY: {
+          code: 'JPY',
+          name: 'Японская иена',
+          symbol: '¥',
+          decimals: 0,
+          denoms: [
+            { id: 'n10000', type: 'note', units: 10000, label: '10 000 ¥', short: '10k', bg: '#282622' },
+            { id: 'n5000',  type: 'note', units: 5000,  label: '5 000 ¥',  short: '5k',  bg: '#27232a' },
+            { id: 'n2000',  type: 'note', units: 2000,  label: '2 000 ¥',  short: '2k',  bg: '#212824' },
+            { id: 'n1000',  type: 'note', units: 1000,  label: '1 000 ¥',  short: '1k',  bg: '#21262d' },
+            { id: 'c500',   type: 'coin', units: 500,   label: '500 ¥',    short: '500', bg: '#2a2822' },
+            { id: 'c100',   type: 'coin', units: 100,   label: '100 ¥',    short: '100', bg: '#26282e' },
+            { id: 'c50',    type: 'coin', units: 50,    label: '50 ¥',     short: '50',  bg: '#26282e' },
+            { id: 'c10',    type: 'coin', units: 10,    label: '10 ¥',     short: '10',  bg: '#2a2421' },
+            { id: 'c5',     type: 'coin', units: 5,     label: '5 ¥',      short: '5',   bg: '#2b2821' },
+            { id: 'c1',     type: 'coin', units: 1,     label: '1 ¥',      short: '1',   bg: '#26272b' }
+          ]
+        },
+        KZT: {
+          code: 'KZT',
+          name: 'Казахстанский тенге',
+          symbol: '₸',
+          decimals: 0,
+          denoms: [
+            { id: 'n20000', type: 'note', units: 20000, label: '20 000 ₸', short: '20k', bg: '#23262d' },
+            { id: 'n10000', type: 'note', units: 10000, label: '10 000 ₸', short: '10k', bg: '#25232b' },
+            { id: 'n5000',  type: 'note', units: 5000,  label: '5 000 ₸',  short: '5k',  bg: '#2b2424' },
+            { id: 'n2000',  type: 'note', units: 2000,  label: '2 000 ₸',  short: '2k',  bg: '#212a24' },
+            { id: 'n1000',  type: 'note', units: 1000,  label: '1 000 ₸',  short: '1k',  bg: '#2a2721' },
+            { id: 'n500',   type: 'note', units: 500,   label: '500 ₸',    short: '500', bg: '#21272d' },
+            { id: 'c200',   type: 'coin', units: 200,   label: '200 ₸',    short: '200', bg: '#2b2822' },
+            { id: 'c100',   type: 'coin', units: 100,   label: '100 ₸',    short: '100', bg: '#2b2822' },
+            { id: 'c50',    type: 'coin', units: 50,    label: '50 ₸',     short: '50',  bg: '#26282e' },
+            { id: 'c20',    type: 'coin', units: 20,    label: '20 ₸',     short: '20',  bg: '#26282e' },
+            { id: 'c10',    type: 'coin', units: 10,    label: '10 ₸',     short: '10',  bg: '#26282e' },
+            { id: 'c5',     type: 'coin', units: 5,     label: '5 ₸',      short: '5',   bg: '#2b2821' },
+            { id: 'c2',     type: 'coin', units: 2,     label: '2 ₸',      short: '2',   bg: '#2b2821' },
+            { id: 'c1',     type: 'coin', units: 1,     label: '1 ₸',      short: '1',   bg: '#2b2821' }
+          ]
+        },
+        BYN: {
+          code: 'BYN',
+          name: 'Белорусский рубль',
+          symbol: 'Br',
+          decimals: 2,
+          denoms: [
+            { id: 'n500', type: 'note', units: 50000, label: '500 Br',  short: '500', bg: '#21282a' },
+            { id: 'n200', type: 'note', units: 20000, label: '200 Br',  short: '200', bg: '#26242b' },
+            { id: 'n100', type: 'note', units: 10000, label: '100 Br',  short: '100', bg: '#212a26' },
+            { id: 'n50',  type: 'note', units: 5000,  label: '50 Br',   short: '50',  bg: '#232a23' },
+            { id: 'n20',  type: 'note', units: 2000,  label: '20 Br',   short: '20',  bg: '#22262e' },
+            { id: 'n10',  type: 'note', units: 1000,  label: '10 Br',   short: '10',  bg: '#22272e' },
+            { id: 'n5',   type: 'note', units: 500,   label: '5 Br',    short: '5',   bg: '#2b2523' },
+            { id: 'c200', type: 'coin', units: 200,   label: '2 Br',    short: '2Br', bg: '#2b2822' },
+            { id: 'c100', type: 'coin', units: 100,   label: '1 Br',    short: '1Br', bg: '#26282e' },
+            { id: 'c50',  type: 'coin', units: 50,    label: '50 коп.', short: '50к', bg: '#2b2821' },
+            { id: 'c20',  type: 'coin', units: 20,    label: '20 коп.', short: '20к', bg: '#2b2821' },
+            { id: 'c10',  type: 'coin', units: 10,    label: '10 коп.', short: '10к', bg: '#2b2821' },
+            { id: 'c5',   type: 'coin', units: 5,     label: '5 коп.',  short: '5к',  bg: '#2a2421' },
+            { id: 'c2',   type: 'coin', units: 2,     label: '2 коп.',  short: '2к',  bg: '#2a2421' },
+            { id: 'c1',   type: 'coin', units: 1,     label: '1 коп.',  short: '1к',  bg: '#2a2421' }
+          ]
+        },
+        TRY: {
+          code: 'TRY',
+          name: 'Турецкая лира',
+          symbol: '₺',
+          decimals: 2,
+          denoms: [
+            { id: 'n200', type: 'note', units: 20000, label: '200 ₺', short: '200', bg: '#28242b' },
+            { id: 'n100', type: 'note', units: 10000, label: '100 ₺', short: '100', bg: '#22272e' },
+            { id: 'n50',  type: 'note', units: 5000,  label: '50 ₺',  short: '50',  bg: '#2b2521' },
+            { id: 'n20',  type: 'note', units: 2000,  label: '20 ₺',  short: '20',  bg: '#212a24' },
+            { id: 'n10',  type: 'note', units: 1000,  label: '10 ₺',  short: '10',  bg: '#2b2324' },
+            { id: 'n5',   type: 'note', units: 500,   label: '5 ₺',   short: '5',   bg: '#272529' },
+            { id: 'c100', type: 'coin', units: 100,   label: '1 ₺',   short: '1₺',  bg: '#2b2822' },
+            { id: 'c50',  type: 'coin', units: 50,    label: '50 kr', short: '50k', bg: '#26282e' },
+            { id: 'c25',  type: 'coin', units: 25,    label: '25 kr', short: '25k', bg: '#26282e' },
+            { id: 'c10',  type: 'coin', units: 10,    label: '10 kr', short: '10k', bg: '#2b2821' },
+            { id: 'c5',   type: 'coin', units: 5,     label: '5 kr',  short: '5k',  bg: '#2b2821' },
+            { id: 'c1',   type: 'coin', units: 1,     label: '1 kr',  short: '1k',  bg: '#2a2421' }
+          ]
+        }
+      };
+
+      // Complete list of all existing ISO 4217 world currencies + Tree Leaves: [code, name, symbol, decimals, fallbackUnitsPerUSD]
+      const WORLD_CURRENCIES = [
+        ['RUB', 'Российский рубль', '₽', 2, 83.36],
+        ['LEAF', 'Листики деревьев', '🍃', 1, 83.36], // 1 лист = 1 ₽ по умолчанию (можно изменить курс вручную)
+        ['USD', 'Доллар США', '$', 2, 1],
+        ['EUR', 'Евро', '€', 2, 0.93],
+        ['GBP', 'Фунт стерлингов', '£', 2, 0.79],
+        ['CNY', 'Китайский юань', '¥', 2, 6.74],
+        ['JPY', 'Японская иена', '¥', 0, 152.0],
+        ['KZT', 'Казахстанский тенге', '₸', 0, 495.0],
+        ['BYN', 'Белорусский рубль', 'Br', 2, 3.25],
+        ['TRY', 'Турецкая лира', '₺', 2, 35.5],
+        ['CHF', 'Швейцарский франк', 'Fr', 2, 0.88],
+        ['AED', 'Дирхам ОАЭ', 'د.إ', 2, 3.67],
+        ['AFN', 'Афганский афгани', '؋', 2, 70.0],
+        ['ALL', 'Албанский лек', 'L', 2, 92.0],
+        ['AMD', 'Армянский драм', '֏', 2, 390.0],
+        ['ANG', 'Нидерландский антильский гульден', 'ƒ', 2, 1.79],
+        ['AOA', 'Ангольская кванза', 'Kz', 2, 915.0],
+        ['ARS', 'Аргентинское песо', '$', 2, 1020.0],
+        ['AUD', 'Австралийский доллар', 'A$', 2, 1.54],
+        ['AWG', 'Арубанский флорин', 'ƒ', 2, 1.79],
+        ['AZN', 'Азербайджанский манат', '₼', 2, 1.70],
+        ['BAM', 'Конвертируемая марка Боснии', 'KM', 2, 1.82],
+        ['BBD', 'Барбадосский доллар', '$', 2, 2.00],
+        ['BDT', 'Бангладешская така', '৳', 2, 119.5],
+        ['BGN', 'Болгарский лев', 'лв', 2, 1.82],
+        ['BHD', 'Бахрейнский динар', 'BD', 3, 0.376],
+        ['BIF', 'Бурундийский франк', 'Fr', 0, 2950.0],
+        ['BMD', 'Бермудский доллар', '$', 2, 1.00],
+        ['BND', 'Брунейский доллар', '$', 2, 1.34],
+        ['BOB', 'Боливийский боливиано', 'Bs.', 2, 6.91],
+        ['BRL', 'Бразильский реал', 'R$', 2, 5.80],
+        ['BSD', 'Багамский доллар', '$', 2, 1.00],
+        ['BTN', 'Бутанский нгултрум', 'Nu.', 2, 84.5],
+        ['BWP', 'Ботсванская пула', 'P', 2, 13.6],
+        ['BZD', 'Белизский доллар', '$', 2, 2.00],
+        ['CAD', 'Канадский доллар', 'C$', 2, 1.40],
+        ['CDF', 'Конголезский франк', 'Fr', 2, 2850.0],
+        ['CLP', 'Чилийское песо', '$', 0, 975.0],
+        ['COP', 'Колумбийское песо', '$', 2, 4350.0],
+        ['CRC', 'Коста-риканский колон', '₡', 2, 510.0],
+        ['CUP', 'Кубинское песо', '$', 2, 24.0],
+        ['CVE', 'Эскудо Кабо-Верде', '$', 2, 102.5],
+        ['CZK', 'Чешская крона', 'Kč', 2, 23.8],
+        ['DJF', 'Франк Джибути', 'Fr', 0, 177.7],
+        ['DKK', 'Датская крона', 'kr', 2, 6.94],
+        ['DOP', 'Доминиканское песо', '$', 2, 60.5],
+        ['DZD', 'Алжирский динар', 'DA', 2, 134.0],
+        ['EGP', 'Египетский фунт', 'E£', 2, 49.5],
+        ['ERN', 'Эритрейская накфа', 'Nfk', 2, 15.0],
+        ['ETB', 'Эфиопский быр', 'Br', 2, 125.0],
+        ['FJD', 'Доллар Фиджи', '$', 2, 2.26],
+        ['FKP', 'Фунт Фолклендских островов', '£', 2, 0.79],
+        ['GEL', 'Грузинский лари', '₾', 2, 2.75],
+        ['GHS', 'Ганский седи', '₵', 2, 15.2],
+        ['GIP', 'Гибралтарский фунт', '£', 2, 0.79],
+        ['GMD', 'Гамбийский даласи', 'D', 2, 71.0],
+        ['GNF', 'Гвинейский франк', 'Fr', 0, 8600.0],
+        ['GTQ', 'Гватемальский кетсаль', 'Q', 2, 7.72],
+        ['GYD', 'Гайанский доллар', '$', 2, 209.0],
+        ['HKD', 'Гонконгский доллар', 'HK$', 2, 7.78],
+        ['HNL', 'Гондурасская лемпира', 'L', 2, 25.2],
+        ['HTG', 'Гаитянский гурд', 'G', 2, 131.0],
+        ['HUF', 'Венгерский форинт', 'Ft', 2, 385.0],
+        ['IDR', 'Индонезийская рупия', 'Rp', 2, 15900.0],
+        ['ILS', 'Израильский шекель', '₪', 2, 3.68],
+        ['INR', 'Индийская рупия', '₹', 2, 84.5],
+        ['IQD', 'Иракский динар', 'IQD', 3, 1310.0],
+        ['IRR', 'Иранский риал', '﷼', 2, 42000.0],
+        ['ISK', 'Исландская крона', 'kr', 0, 138.0],
+        ['JMD', 'Ямайский доллар', '$', 2, 157.0],
+        ['JOD', 'Иорданский динар', 'JD', 3, 0.709],
+        ['KES', 'Кенийский шиллинг', 'Sh', 2, 129.0],
+        ['KGS', 'Киргизский сом', 'с', 2, 86.5],
+        ['KHR', 'Камбоджийский риель', '៛', 2, 4050.0],
+        ['KMF', 'Коморский франк', 'Fr', 0, 457.0],
+        ['KPW', 'Северокорейская вона', '₩', 2, 900.0],
+        ['KRW', 'Южнокорейская вона', '₩', 0, 1400.0],
+        ['KWD', 'Кувейтский динар', 'KD', 3, 0.307],
+        ['KYD', 'Доллар Каймановых островов', '$', 2, 0.833],
+        ['LAK', 'Лаосский кип', '₭', 2, 21900.0],
+        ['LBP', 'Ливанский фунт', 'ل.ل', 2, 89500.0],
+        ['LKR', 'Шри-ланкийская рупия', 'Rs', 2, 292.0],
+        ['LRD', 'Либерийский доллар', '$', 2, 185.0],
+        ['LSL', 'Лоти Лесото', 'L', 2, 18.1],
+        ['LYD', 'Ливийский динар', 'LD', 3, 4.85],
+        ['MAD', 'Марокканский дирхам', 'MAD', 2, 9.95],
+        ['MDL', 'Молдавский лей', 'L', 2, 18.1],
+        ['MGA', 'Малагасийский ариари', 'Ar', 2, 4650.0],
+        ['MKD', 'Македонский денар', 'ден', 2, 57.2],
+        ['MMK', 'Мьянманский кьят', 'K', 2, 2100.0],
+        ['MNT', 'Монгольский тугрик', '₮', 2, 3420.0],
+        ['MOP', 'Патака Макао', 'P', 2, 8.01],
+        ['MRU', 'Мавританская угия', 'UM', 2, 39.8],
+        ['MUR', 'Маврикийская рупия', '₨', 2, 46.5],
+        ['MVR', 'Мальдивская руфия', 'Rf', 2, 15.4],
+        ['MWK', 'Малавийская квача', 'MK', 2, 1735.0],
+        ['MXN', 'Мексиканское песо', '$', 2, 20.3],
+        ['MYR', 'Малайзийский ринггит', 'RM', 2, 4.45],
+        ['MZN', 'Мозамбикский метикал', 'MT', 2, 63.9],
+        ['NAD', 'Намибийский доллар', '$', 2, 18.1],
+        ['NGN', 'Нигерийская найра', '₦', 2, 1650.0],
+        ['NIO', 'Никарагуанская кордоба', 'C$', 2, 36.8],
+        ['NOK', 'Норвежская крона', 'kr', 2, 11.0],
+        ['NPR', 'Непальская рупия', '₨', 2, 135.2],
+        ['NZD', 'Новозеландский доллар', 'NZ$', 2, 1.70],
+        ['OMR', 'Оманский риал', 'OMR', 3, 0.385],
+        ['PAB', 'Панамский бальбоа', 'B/.', 2, 1.00],
+        ['PEN', 'Перуанский соль', 'S/', 2, 3.77],
+        ['PGK', 'Кина Папуа — Новой Гвинеи', 'K', 2, 3.98],
+        ['PHP', 'Филиппинское песо', '₱', 2, 58.6],
+        ['PKR', 'Пакистанская рупия', '₨', 2, 278.0],
+        ['PLN', 'Польский злотый', 'zł', 2, 4.05],
+        ['PYG', 'Парагвайский гуарани', '₲', 0, 7800.0],
+        ['QAR', 'Катарский риал', 'QR', 2, 3.64],
+        ['RON', 'Румынский лей', 'lei', 2, 4.62],
+        ['RSD', 'Сербский динар', 'дин.', 2, 109.0],
+        ['RWF', 'Франк Руанды', 'Fr', 0, 1375.0],
+        ['SAR', 'Саудовский риял', 'SR', 2, 3.75],
+        ['SBD', 'Доллар Соломоновых Островов', '$', 2, 8.45],
+        ['SCR', 'Сейшельская рупия', '₨', 2, 14.1],
+        ['SDG', 'Суданский фунт', 'SDG', 2, 601.0],
+        ['SEK', 'Шведская крона', 'kr', 2, 10.9],
+        ['SGD', 'Сингапурский доллар', 'S$', 2, 1.34],
+        ['SHP', 'Фунт Святой Елены', '£', 2, 0.79],
+        ['SLE', 'Сьерра-леонский леоне', 'Le', 2, 22.6],
+        ['SOS', 'Сомалийский шиллинг', 'Sh', 2, 571.0],
+        ['SRD', 'Суринамский доллар', '$', 2, 35.4],
+        ['SSP', 'Южносуданский фунт', '£', 2, 3400.0],
+        ['STN', 'Добра Сан-Томе и Принсипи', 'Db', 2, 22.8],
+        ['SYP', 'Сирийский фунт', '£', 2, 13000.0],
+        ['SZL', 'Свазилендский лилангени', 'L', 2, 18.1],
+        ['THB', 'Тайский бат', '฿', 2, 34.5],
+        ['TJS', 'Таджикский сомони', 'смн', 2, 10.7],
+        ['TMT', 'Туркменский манат', 'm', 2, 3.50],
+        ['TND', 'Тунисский динар', 'DT', 3, 3.14],
+        ['TOP', 'Тонганская паанга', 'T$', 2, 2.37],
+        ['TTD', 'Доллар Тринидада и Тобаго', '$', 2, 6.78],
+        ['TWD', 'Новый тайваньский доллар', 'NT$', 2, 32.4],
+        ['TZS', 'Танзанийский шиллинг', 'Sh', 2, 2650.0],
+        ['UAH', 'Украинская гривна', '₴', 2, 41.5],
+        ['UGX', 'Угандийский шиллинг', 'Sh', 0, 3680.0],
+        ['UYU', 'Уругвайское песо', '$', 2, 42.5],
+        ['UZS', 'Узбекский сум', 'сўм', 2, 12850.0],
+        ['VES', 'Венесуэльский боливар', 'Bs.', 2, 46.5],
+        ['VND', 'Вьетнамский донг', '₫', 0, 25400.0],
+        ['VUV', 'Вату Вануату', 'VT', 0, 119.0],
+        ['WST', 'Самоанская тала', 'T', 2, 2.75],
+        ['XAF', 'Франк КФА BEAC', 'Fr', 0, 610.0],
+        ['XCD', 'Восточно-карибский доллар', '$', 2, 2.70],
+        ['XOF', 'Франк КФА BCEAO', 'Fr', 0, 610.0],
+        ['XPF', 'Франк КФП', 'Fr', 0, 111.0],
+        ['YER', 'Йеменский риал', '﷼', 2, 250.0],
+        ['ZAR', 'Южноафриканский рэнд', 'R', 2, 18.1],
+        ['ZMW', 'Замбийская квача', 'ZK', 2, 27.5],
+        ['ZWL', 'Зимбабвийский доллар', '$', 2, 25.5]
+      ];
+
+      function buildGenericProfile(code, name, symbol, decimals) {
+        const scale = Math.pow(10, decimals);
+        const notes = [1000, 500, 200, 100, 50, 20, 10, 5].map((v, i) => ({
+          id: `n${v}`,
+          type: 'note',
+          units: v * scale,
+          label: `${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} ${symbol}`,
+          short: v >= 1000 ? `${v / 1000}k` : `${v}`,
+          bg: i % 2 === 0 ? '#22262e' : '#26282a'
+        }));
+
+        const coins = [];
+        [2, 1].forEach(v => {
+          coins.push({
+            id: `c${v}`,
+            type: 'coin',
+            units: v * scale,
+            label: `${v} ${symbol}`,
+            short: `${v}`,
+            bg: '#282723'
+          });
+        });
+
+        if (decimals === 2) {
+          [50, 20, 10, 5, 1].forEach(sub => {
+            const valStr = (sub / 100).toFixed(2).replace('.', ',');
+            coins.push({
+              id: `cs${sub}`,
+              type: 'coin',
+              units: sub,
+              label: `${valStr} ${symbol}`,
+              short: `.${sub.toString().padStart(2, '0')}`,
+              bg: '#26282e'
+            });
+          });
+        } else if (decimals === 3) {
+          [500, 250, 100, 50, 10, 5, 1].forEach(sub => {
+            const valStr = (sub / 1000).toFixed(3).replace('.', ',');
+            coins.push({
+              id: `cs${sub}`,
+              type: 'coin',
+              units: sub,
+              label: `${valStr} ${symbol}`,
+              short: `.${sub}`,
+              bg: '#26282e'
+            });
+          });
+        }
+
+        return {
+          code,
+          name,
+          symbol,
+          decimals,
+          notesTitle: 'Купюры (банкноты)',
+          coinsTitle: 'Монеты',
+          notesWord: 'Купюрами',
+          coinsWord: 'Монетами',
+          denoms: [...notes, ...coins]
+        };
+      }
+
+      const CURRENCIES = {};
+      const ratesPerUSD = {};
+      WORLD_CURRENCIES.forEach(([code, name, symbol, decimals, perUsd]) => {
+        ratesPerUSD[code] = perUsd;
+        if (CUSTOM_PROFILES[code]) {
+          CURRENCIES[code] = {
+            notesTitle: 'Купюры (банкноты)',
+            coinsTitle: 'Монеты',
+            notesWord: 'Купюрами',
+            coinsWord: 'Монетами',
+            ...CUSTOM_PROFILES[code]
+          };
+        } else {
+          CURRENCIES[code] = buildGenericProfile(code, name, symbol, decimals);
+        }
+      });
+
+      // State
+      const APP_STATE_KEY = 'calc_app_state_v1';
+      let themeMode = 'system'; // 'light' | 'dark' | 'system'
+      let currentCode = 'RUB';
+      let compareCode = 'USD'; // По умолчанию сравнение с долларом США
+      let customPairRate = null; // null = auto market rate; number = user override for (1 currentCode = X compareCode)
+      let ratesSource = 'base'; // 'base' | 'live'
+      let lastRatesUpdate = null;
+      let dailyRefreshTimer = null;
+      const RATES_CACHE_KEY = 'calc_rates_cache_v1';
+      const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+
+      const countsByCurrency = {};
+      const enabledByCurrency = {};
+
+      // Theme helper
+      const systemDarkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+      function applyTheme(mode) {
+        themeMode = mode || 'system';
+        let resolved = themeMode;
+        if (themeMode === 'system') {
+          resolved = systemDarkMQ && systemDarkMQ.matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-resolved-theme', resolved);
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.themeChoice === themeMode);
+        });
+      }
+
+      if (systemDarkMQ && systemDarkMQ.addEventListener) {
+        systemDarkMQ.addEventListener('change', () => {
+          if (themeMode === 'system') applyTheme('system');
+        });
+      }
+
+      function serializeAppState() {
+        const compactCounts = {};
+        Object.keys(countsByCurrency).forEach(code => {
+          const map = countsByCurrency[code];
+          const nonZero = {};
+          Object.keys(map).forEach(id => {
+            if (map[id] > 0) nonZero[id] = map[id];
+          });
+          if (Object.keys(nonZero).length > 0) compactCounts[code] = nonZero;
+        });
+
+        const compactDisabled = {};
+        Object.keys(enabledByCurrency).forEach(code => {
+          const map = enabledByCurrency[code];
+          const off = Object.keys(map).filter(id => map[id] === false);
+          if (off.length > 0) compactDisabled[code] = off;
+        });
+
+        return {
+          v: 1,
+          themeMode,
+          currentCode,
+          compareCode,
+          customPairRate,
+          activeMode,
+          cashierSubmode,
+          cost: document.getElementById('input-cost').value,
+          paid: document.getElementById('input-paid').value,
+          directChange: document.getElementById('input-direct-change').value,
+          counts: compactCounts,
+          disabled: compactDisabled,
+          savedAt: Date.now()
+        };
+      }
+
+      function saveAppState() {
+        try {
+          const payload = serializeAppState();
+          localStorage.setItem(APP_STATE_KEY, JSON.stringify(payload));
+          const el = document.getElementById('save-status-text');
+          if (el) {
+            const d = new Date(payload.savedAt);
+            const hh = d.getHours().toString().padStart(2, '0');
+            const mm = d.getMinutes().toString().padStart(2, '0');
+            el.textContent = `Сохранено в браузере (${hh}:${mm})`;
+          }
+        } catch (e) {}
+      }
+
+      function applyImportedState(data, notify = false) {
+        if (!data || typeof data !== 'object') return false;
+        if (data.themeMode && ['light', 'dark', 'system'].includes(data.themeMode)) {
+          applyTheme(data.themeMode);
+        }
+        if (data.currentCode && CURRENCIES[data.currentCode]) {
+          currentCode = data.currentCode;
+        }
+        if (data.compareCode && CURRENCIES[data.compareCode]) {
+          compareCode = data.compareCode;
+        }
+        customPairRate = (typeof data.customPairRate === 'number' && Number.isFinite(data.customPairRate) && data.customPairRate >= 0)
+          ? data.customPairRate
+          : null;
+
+        Object.keys(countsByCurrency).forEach(code => delete countsByCurrency[code]);
+        Object.keys(enabledByCurrency).forEach(code => delete enabledByCurrency[code]);
+
+        if (data.counts && typeof data.counts === 'object') {
+          Object.keys(data.counts).forEach(code => {
+            if (!CURRENCIES[code]) return;
+            ensureCurrencyState(code);
+            const srcMap = data.counts[code];
+            if (srcMap && typeof srcMap === 'object') {
+              Object.keys(srcMap).forEach(id => {
+                if (id in countsByCurrency[code]) {
+                  const n = parseInt(srcMap[id], 10);
+                  countsByCurrency[code][id] = Number.isFinite(n) && n >= 0 ? n : 0;
+                }
+              });
+            }
+          });
+        }
+
+        if (data.disabled && typeof data.disabled === 'object') {
+          Object.keys(data.disabled).forEach(code => {
+            if (!CURRENCIES[code]) return;
+            ensureCurrencyState(code);
+            const arr = data.disabled[code];
+            if (Array.isArray(arr)) {
+              arr.forEach(id => {
+                if (id in enabledByCurrency[code]) enabledByCurrency[code][id] = false;
+              });
+            }
+          });
+        }
+
+        ensureCurrencyState(currentCode);
+        document.getElementById('input-cost').value = typeof data.cost === 'string' ? data.cost : '';
+        document.getElementById('input-paid').value = typeof data.paid === 'string' ? data.paid : '';
+        document.getElementById('input-direct-change').value = typeof data.directChange === 'string' ? data.directChange : '';
+
+        if (data.cashierSubmode === 'direct' || data.cashierSubmode === 'purchase') {
+          cashierSubmode = data.cashierSubmode;
+          document.getElementById('subtab-purchase').classList.toggle('active', cashierSubmode === 'purchase');
+          document.getElementById('subtab-direct').classList.toggle('active', cashierSubmode === 'direct');
+          document.getElementById('cashier-purchase-fields').classList.toggle('hidden', cashierSubmode !== 'purchase');
+          document.getElementById('cashier-direct-fields').classList.toggle('hidden', cashierSubmode !== 'direct');
+        }
+
+        if (data.activeMode === 'cashier' || data.activeMode === 'counter') {
+          activeMode = data.activeMode;
+          document.getElementById('tab-counter').classList.toggle('active', activeMode === 'counter');
+          document.getElementById('tab-cashier').classList.toggle('active', activeMode === 'cashier');
+          document.getElementById('view-counter').classList.toggle('hidden', activeMode !== 'counter');
+          document.getElementById('view-cashier').classList.toggle('hidden', activeMode !== 'cashier');
+        }
+
+        applyCurrencyUI();
+        saveAppState();
+        if (notify) showToast('Данные успешно восстановлены');
+        return true;
+      }
+
+      function loadSavedAppState() {
+        try {
+          const raw = localStorage.getItem(APP_STATE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          return applyImportedState(parsed, false);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function encodeTransferCode(obj) {
+        const json = JSON.stringify(obj);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin);
+      }
+
+      function decodeTransferCode(str) {
+        const clean = str.trim();
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
+
+      function getCurrency(code = currentCode) {
+        return CURRENCIES[code];
+      }
+
+      function ensureCurrencyState(code) {
+        const cur = CURRENCIES[code];
+        if (!countsByCurrency[code]) {
+          countsByCurrency[code] = {};
+          cur.denoms.forEach(d => { countsByCurrency[code][d.id] = 0; });
+        }
+        if (!enabledByCurrency[code]) {
+          enabledByCurrency[code] = {};
+          cur.denoms.forEach(d => { enabledByCurrency[code][d.id] = true; });
+        }
+      }
+
+      function getEffectiveRate(fromCode = currentCode, toCode = compareCode) {
+        if (fromCode === toCode) return 1;
+        if (customPairRate !== null && Number.isFinite(customPairRate) && customPairRate >= 0) {
+          return customPairRate;
+        }
+        const fromUsd = ratesPerUSD[fromCode] || 1;
+        const toUsd = ratesPerUSD[toCode] || 1;
+        return toUsd / fromUsd;
+      }
+
+      function formatRateValue(r) {
+        if (!Number.isFinite(r) || r === 0) return '0';
+        if (r >= 100) return r.toFixed(2);
+        if (r >= 1) return r.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+        return r.toPrecision(4).replace(/0+$/, '').replace(/\.$/, '');
+      }
+
+      let activeMode = 'counter';
+      let cashierSubmode = 'purchase';
+
+      function formatMoney(units, cur = getCurrency(), forceDecimals = true) {
+        const sign = units < 0 ? '-' : '';
+        const abs = Math.abs(Math.round(units));
+        const scale = Math.pow(10, cur.decimals);
+        const major = Math.floor(abs / scale);
+        const minor = abs % scale;
+        const majorStr = major.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        if (cur.decimals === 0 || (!forceDecimals && minor === 0)) {
+          return `${sign}${majorStr} ${cur.symbol}`;
+        }
+        return `${sign}${majorStr},${minor.toString().padStart(cur.decimals, '0')} ${cur.symbol}`;
+      }
+
+      function formatFloatCurrency(amount, cur) {
+        if (!Number.isFinite(amount)) return `0 ${cur.symbol}`;
+        const dec = cur.decimals === 0 ? 0 : (cur.decimals === 1 ? 1 : 2);
+        const fixed = amount.toFixed(dec);
+        const [intPart, decPart] = fixed.split('.');
+        const intFormatted = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return decPart !== undefined
+          ? `${intFormatted},${decPart} ${cur.symbol}`
+          : `${intFormatted} ${cur.symbol}`;
+      }
+
+      function parseMoneyInput(val, cur = getCurrency()) {
+        if (!val) return 0;
+        const cleaned = val.replace(/\s+/g, '').replace(',', '.').replace(/[^0-9.]/g, '');
+        if (!cleaned) return 0;
+        const parts = cleaned.split('.');
+        const normalized = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : cleaned;
+        const num = parseFloat(normalized);
+        if (!Number.isFinite(num) || num < 0) return 0;
+        return Math.round(num * Math.pow(10, cur.decimals));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+      }
+
+      function applyRatesMap(ratesMap, timestamp) {
+        Object.keys(ratesMap).forEach(code => {
+          const upper = code.toUpperCase();
+          if (CURRENCIES[upper] && upper !== 'LEAF' && typeof ratesMap[code] === 'number' && ratesMap[code] > 0) {
+            ratesPerUSD[upper] = ratesMap[code];
+          }
+        });
+        if (ratesPerUSD['RUB']) {
+          ratesPerUSD['LEAF'] = ratesPerUSD['RUB'];
+        }
+        ratesSource = 'live';
+        lastRatesUpdate = timestamp;
+      }
+
+      function saveRatesCache(ratesMap, timestamp) {
+        try {
+          localStorage.setItem(RATES_CACHE_KEY, JSON.stringify({ rates: ratesMap, ts: timestamp }));
+        } catch (e) {}
+      }
+
+      function loadRatesCache() {
+        try {
+          const raw = localStorage.getItem(RATES_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.rates && typeof parsed.ts === 'number') {
+            return parsed;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function scheduleDailyRefresh() {
+        if (dailyRefreshTimer) {
+          clearInterval(dailyRefreshTimer);
+        }
+        // Check every 30 minutes if 24 hours have elapsed since last fresh update
+        dailyRefreshTimer = setInterval(() => {
+          if (!lastRatesUpdate || (Date.now() - lastRatesUpdate >= ONE_DAY_MS)) {
+            fetchLiveRates(false);
+          }
+        }, 30 * 60 * 1000);
+      }
+
+      // Live Exchange Rates Fetch (public CORS-enabled HTTPS APIs with 24h cache & fallback)
+      async function fetchLiveRates(manual = false) {
+        let updatedRates = null;
+
+        try {
+          const res = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.rates) {
+              updatedRates = data.rates;
+            }
+          }
+        } catch (err) {}
+
+        if (!updatedRates) {
+          try {
+            const res2 = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json', { cache: 'no-store' });
+            if (res2.ok) {
+              const data2 = await res2.json();
+              if (data2 && data2.usd) {
+                updatedRates = data2.usd;
+              }
+            }
+          } catch (err2) {}
+        }
+
+        if (updatedRates) {
+          const now = Date.now();
+          applyRatesMap(updatedRates, now);
+          saveRatesCache(updatedRates, now);
+          updateComparisonUI();
+          calculateChange();
+          if (manual) showToast('Свежие курсы загружены');
+        } else {
+          if (manual) showToast('Не удалось загрузить (используются сохранённые курсы)');
+        }
+      }
+
+      function initRatesAutoUpdate() {
+        const cached = loadRatesCache();
+        const now = Date.now();
+        if (cached && (now - cached.ts < ONE_DAY_MS)) {
+          applyRatesMap(cached.rates, cached.ts);
+          updateComparisonUI();
+          calculateChange();
+        } else {
+          fetchLiveRates(false);
+        }
+        scheduleDailyRefresh();
+      }
+
+      // Currency Dropdown Rendering (reusable for main & compare pickers)
+      function renderDropdownList(listId, selectedCode, filter = '') {
+        const list = document.getElementById(listId);
+        const q = filter.trim().toLowerCase();
+        list.innerHTML = '';
+
+        const filtered = WORLD_CURRENCIES.filter(([code, name, sym]) => {
+          if (!q) return true;
+          return code.toLowerCase().includes(q) || name.toLowerCase().includes(q) || sym.toLowerCase().includes(q);
+        });
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<div style="padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px;">Валюта не найдена</div>';
+          return;
+        }
+
+        filtered.forEach(([code, name, sym]) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `currency-option ${code === selectedCode ? 'selected' : ''}`;
+          btn.dataset.code = code;
+          btn.innerHTML = `
+            <span class="currency-option-left">
+              <span class="currency-option-sym">${sym}</span>
+              <span class="currency-option-name">${name}</span>
+            </span>
+            <span class="currency-option-code">${code}</span>
+          `;
+          list.appendChild(btn);
+        });
+      }
+
+      function updateComparisonUI(totalMajor = null) {
+        const cur = getCurrency(currentCode);
+        const targetCur = getCurrency(compareCode);
+
+        if (totalMajor === null) {
+          const counts = countsByCurrency[currentCode];
+          let totalUnits = 0;
+          cur.denoms.forEach(d => { totalUnits += (counts[d.id] || 0) * d.units; });
+          totalMajor = totalUnits / Math.pow(10, cur.decimals);
+        }
+
+        document.getElementById('compare-currency-name').textContent = targetCur.name;
+        document.getElementById('compare-currency-code').textContent = targetCur.code;
+        document.getElementById('rate-from-code').textContent = cur.code;
+        document.getElementById('rate-to-code').textContent = targetCur.code;
+
+        const rate = getEffectiveRate(currentCode, compareCode);
+        const rateInput = document.getElementById('input-custom-rate');
+        if (document.activeElement !== rateInput) {
+          rateInput.value = formatRateValue(rate).replace('.', ',');
+        }
+
+        const converted = totalMajor * rate;
+        document.getElementById('compare-total').textContent = `≈ ${formatFloatCurrency(converted, targetCur)}`;
+
+        const pill = document.getElementById('rate-status-pill');
+        if (customPairRate !== null) {
+          pill.textContent = 'свой курс';
+          pill.className = 'rate-status-pill custom';
+        } else if (ratesSource === 'live') {
+          let timeStr = '';
+          if (lastRatesUpdate) {
+            const d = new Date(lastRatesUpdate);
+            const hh = d.getHours().toString().padStart(2, '0');
+            const mm = d.getMinutes().toString().padStart(2, '0');
+            timeStr = ` • ${hh}:${mm}`;
+          }
+          pill.textContent = `онлайн 24ч${timeStr}`;
+          pill.title = 'Курсы обновляются автоматически каждые 24 часа';
+          pill.className = 'rate-status-pill live';
+        } else {
+          pill.textContent = 'базовый • 24ч';
+          pill.title = 'Автообновление каждые 24 часа при наличии сети';
+          pill.className = 'rate-status-pill';
+        }
+      }
+
+      function applyCurrencyUI() {
+        const cur = getCurrency();
+        ensureCurrencyState(currentCode);
+
+        document.getElementById('brand-icon').textContent = cur.symbol;
+        document.getElementById('brand-sub').textContent = `${cur.name} (${cur.code}) • Подсчёт и режим кассы`;
+        document.getElementById('current-currency-name').textContent = cur.name;
+        document.getElementById('current-currency-code').textContent = cur.code;
+
+        document.getElementById('panel-notes-title').textContent = cur.notesTitle;
+        document.getElementById('panel-coins-title').textContent = cur.coinsTitle;
+        document.getElementById('label-notes-word').textContent = cur.notesWord;
+        document.getElementById('label-coins-word').textContent = cur.coinsWord;
+
+        document.getElementById('suffix-cost').textContent = cur.symbol;
+        document.getElementById('suffix-paid').textContent = cur.symbol;
+        document.getElementById('suffix-direct').textContent = cur.symbol;
+
+        const ph = cur.decimals === 0 ? '0' : (cur.decimals === 1 ? '0,0' : '0,00');
+        document.getElementById('input-cost').placeholder = ph;
+        document.getElementById('input-paid').placeholder = ph;
+        document.getElementById('input-direct-change').placeholder = ph;
+
+        const quickContainer = document.getElementById('quick-chips-container');
+        quickContainer.innerHTML = '';
+        const scale = Math.pow(10, cur.decimals);
+        const topNotes = cur.denoms.filter(d => d.type === 'note').slice(0, 5);
+        topNotes.forEach(d => {
+          const majorVal = d.units / scale;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip-btn';
+          btn.dataset.addPaid = majorVal;
+          btn.textContent = `+${majorVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}`;
+          quickContainer.appendChild(btn);
+        });
+        const exactBtn = document.createElement('button');
+        exactBtn.type = 'button';
+        exactBtn.className = 'chip-btn';
+        exactBtn.id = 'btn-exact-paid';
+        exactBtn.textContent = 'Без сдачи';
+        quickContainer.appendChild(exactBtn);
+
+        renderCounterLists();
+        updateCounterTotals();
+        renderCashierFilters();
+        calculateChange();
+      }
+
+      function getBadgeHtml(denom, cur) {
+        if (cur.isLeaf) {
+          return `<div class="leaf-badge" style="background:${denom.bg}">${denom.short}</div>`;
+        }
+        return denom.type === 'note'
+          ? `<div class="note-badge" style="background:${denom.bg}">${denom.short}</div>`
+          : `<div class="coin-badge" style="background:${denom.bg}">${denom.short}</div>`;
+      }
+
+      function renderCounterLists() {
+        const cur = getCurrency();
+        const counts = countsByCurrency[currentCode];
+        const notesList = document.getElementById('notes-list');
+        const coinsList = document.getElementById('coins-list');
+        notesList.innerHTML = '';
+        coinsList.innerHTML = '';
+
+        cur.denoms.forEach(d => {
+          const row = document.createElement('div');
+          row.className = 'denom-row';
+          row.id = `row-${d.id}`;
+
+          row.innerHTML = `
+            <div class="denom-info">
+              ${getBadgeHtml(d, cur)}
+              <span class="denom-name" title="${d.label}">${d.label}</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-action="dec" data-id="${d.id}" aria-label="Уменьшить ${d.label}">−</button>
+              <input type="number" min="0" step="1" class="qty-input tabular" id="qty-${d.id}" data-id="${d.id}" value="${counts[d.id] || 0}" aria-label="Количество ${d.label}" />
+              <button type="button" class="step-btn" data-action="inc" data-id="${d.id}" aria-label="Увеличить ${d.label}">+</button>
+            </div>
+            <div class="denom-subtotal tabular" id="sub-${d.id}">${formatMoney(0, cur, false)}</div>
+          `;
+
+          if (d.type === 'note') {
+            notesList.appendChild(row);
+          } else {
+            coinsList.appendChild(row);
+          }
+        });
+
+        if (coinsList.children.length === 0) {
+          coinsList.innerHTML = '<div class="empty-state">У этой валюты нет разменных монет</div>';
+        }
+      }
+
+      function updateCounterTotals() {
+        const cur = getCurrency();
+        const counts = countsByCurrency[currentCode];
+        const scale = Math.pow(10, cur.decimals);
+
+        let notesSum = 0;
+        let notesCount = 0;
+        let coinsSum = 0;
+        let coinsCount = 0;
+
+        cur.denoms.forEach(d => {
+          const qty = counts[d.id] || 0;
+          const sub = qty * d.units;
+          if (d.type === 'note') {
+            notesSum += sub;
+            notesCount += qty;
+          } else {
+            coinsSum += sub;
+            coinsCount += qty;
+          }
+
+          const row = document.getElementById(`row-${d.id}`);
+          const input = document.getElementById(`qty-${d.id}`);
+          const subEl = document.getElementById(`sub-${d.id}`);
+
+          if (input && document.activeElement !== input) {
+            input.value = qty;
+          }
+          if (subEl) {
+            subEl.textContent = formatMoney(sub, cur, sub % scale !== 0);
+          }
+          if (row) {
+            row.classList.toggle('has-count', qty > 0);
+          }
+        });
+
+        const total = notesSum + coinsSum;
+        document.getElementById('counter-total').textContent = formatMoney(total, cur, true);
+        document.getElementById('counter-notes-sum').textContent = formatMoney(notesSum, cur, false);
+        document.getElementById('counter-notes-count').textContent = notesCount;
+        document.getElementById('counter-coins-sum').textContent = formatMoney(coinsSum, cur, true);
+        document.getElementById('counter-coins-count').textContent = coinsCount;
+
+        document.getElementById('panel-notes-meta').textContent = `${notesCount} шт. • ${formatMoney(notesSum, cur, false)}`;
+        document.getElementById('panel-coins-meta').textContent = `${coinsCount} шт. • ${formatMoney(coinsSum, cur, true)}`;
+
+        updateComparisonUI(total / scale);
+        return total;
+      }
+
+      // Event delegation for counter
+      document.getElementById('view-counter').addEventListener('click', (e) => {
+        const btn = e.target.closest('.step-btn');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        const counts = countsByCurrency[currentCode];
+        if (action === 'inc') {
+          counts[id] = (counts[id] || 0) + 1;
+        } else if (action === 'dec') {
+          counts[id] = Math.max(0, (counts[id] || 0) - 1);
+        }
+        updateCounterTotals();
+        saveAppState();
+      });
+
+      document.getElementById('view-counter').addEventListener('input', (e) => {
+        if (!e.target.classList.contains('qty-input')) return;
+        const id = e.target.dataset.id;
+        const val = parseInt(e.target.value, 10);
+        countsByCurrency[currentCode][id] = Number.isFinite(val) && val >= 0 ? val : 0;
+        updateCounterTotals();
+        saveAppState();
+      });
+
+      document.getElementById('view-counter').addEventListener('blur', (e) => {
+        if (!e.target.classList.contains('qty-input')) return;
+        const id = e.target.dataset.id;
+        e.target.value = countsByCurrency[currentCode][id] || 0;
+      }, true);
+
+      document.getElementById('btn-reset-counter').addEventListener('click', () => {
+        const cur = getCurrency();
+        cur.denoms.forEach(d => { countsByCurrency[currentCode][d.id] = 0; });
+        updateCounterTotals();
+        saveAppState();
+        showToast('Счётчик обнулён');
+      });
+
+      document.getElementById('btn-copy-total').addEventListener('click', () => {
+        const totalText = document.getElementById('counter-total').textContent;
+        const compareText = document.getElementById('compare-total').textContent;
+        const fullText = currentCode === compareCode ? totalText : `${totalText} (${compareText})`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullText).then(() => showToast(`Скопировано: ${fullText}`)).catch(() => fallbackCopy(fullText));
+        } else {
+          fallbackCopy(fullText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(`Скопировано: ${text}`);
+        } catch (err) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Custom Rate Input & Refresh
+      document.getElementById('input-custom-rate').addEventListener('input', (e) => {
+        const cleaned = e.target.value.replace(/\s+/g, '').replace(',', '.').replace(/[^0-9.]/g, '');
+        const num = parseFloat(cleaned);
+        if (Number.isFinite(num) && num >= 0) {
+          customPairRate = num;
+          updateComparisonUI();
+          calculateChange();
+          saveAppState();
+        }
+      });
+
+      document.getElementById('btn-reset-rate').addEventListener('click', () => {
+        customPairRate = null;
+        updateComparisonUI();
+        calculateChange();
+        saveAppState();
+        showToast('Восстановлен рыночный курс');
+      });
+
+      document.getElementById('btn-refresh-rates').addEventListener('click', () => {
+        fetchLiveRates(true);
+      });
+
+      // Cashier Mode Filters & Logic
+      function renderCashierFilters() {
+        const cur = getCurrency();
+        const enabled = enabledByCurrency[currentCode];
+        const container = document.getElementById('cashier-denom-filters');
+        container.innerHTML = '';
+
+        cur.denoms.forEach(d => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `denom-toggle ${enabled[d.id] ? 'enabled' : ''}`;
+          btn.dataset.id = d.id;
+          const kind = cur.isLeaf ? '' : (d.type === 'note' ? ' (куп.)' : ' (мон.)');
+          btn.textContent = `${d.label}${kind}`;
+          container.appendChild(btn);
+        });
+      }
+
+      document.getElementById('cashier-denom-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.denom-toggle');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        enabledByCurrency[currentCode][id] = !enabledByCurrency[currentCode][id];
+        btn.classList.toggle('enabled', enabledByCurrency[currentCode][id]);
+        calculateChange();
+        saveAppState();
+      });
+
+      document.getElementById('btn-enable-all-denoms').addEventListener('click', () => {
+        const cur = getCurrency();
+        cur.denoms.forEach(d => { enabledByCurrency[currentCode][d.id] = true; });
+        renderCashierFilters();
+        calculateChange();
+        saveAppState();
+      });
+
+      function calculateChange() {
+        const cur = getCurrency();
+        const targetCur = getCurrency(compareCode);
+        const enabled = enabledByCurrency[currentCode];
+        const scale = Math.pow(10, cur.decimals);
+
+        const statusBox = document.getElementById('change-status-box');
+        const statusLabel = document.getElementById('change-status-label');
+        const statusAmount = document.getElementById('change-status-amount');
+        const statusSub = document.getElementById('change-status-sub');
+        const convertedEl = document.getElementById('change-converted');
+        const breakdownEl = document.getElementById('change-breakdown-container');
+        const piecesMeta = document.getElementById('change-pieces-meta');
+
+        let changeUnits = 0;
+
+        if (cashierSubmode === 'purchase') {
+          const costVal = document.getElementById('input-cost').value;
+          const paidVal = document.getElementById('input-paid').value;
+          const cost = parseMoneyInput(costVal, cur);
+          const paid = parseMoneyInput(paidVal, cur);
+
+          if (!costVal.trim() && !paidVal.trim()) {
+            statusBox.className = 'change-status';
+            statusLabel.textContent = 'К выдаче';
+            statusAmount.textContent = formatMoney(0, cur, true);
+            statusSub.textContent = 'Введите сумму покупки и внесённые деньги';
+            convertedEl.classList.add('hidden');
+            piecesMeta.textContent = '';
+            breakdownEl.innerHTML = '<div class="empty-state">Здесь появится точный список номиналов для сдачи</div>';
+            return;
+          }
+
+          const diff = paid - cost;
+          if (diff < 0) {
+            statusBox.className = 'change-status warn';
+            statusLabel.textContent = 'Недостаточно средств';
+            statusAmount.textContent = formatMoney(Math.abs(diff), cur, true);
+            statusSub.textContent = `Покупатель должен доплатить ещё ${formatMoney(Math.abs(diff), cur, true)}`;
+            convertedEl.classList.add('hidden');
+            piecesMeta.textContent = '';
+            breakdownEl.innerHTML = '<div class="empty-state">Сдача не требуется — сумма оплаты меньше стоимости</div>';
+            return;
+          }
+
+          if (diff === 0) {
+            statusBox.className = 'change-status ok';
+            statusLabel.textContent = 'Ровно без сдачи';
+            statusAmount.textContent = formatMoney(0, cur, true);
+            statusSub.textContent = 'Оплачено точно по стоимости покупки';
+            convertedEl.classList.add('hidden');
+            piecesMeta.textContent = '0 шт.';
+            breakdownEl.innerHTML = '<div class="empty-state">Сдача не нужна</div>';
+            return;
+          }
+
+          changeUnits = diff;
+        } else {
+          const directVal = document.getElementById('input-direct-change').value;
+          const direct = parseMoneyInput(directVal, cur);
+          if (direct <= 0) {
+            statusBox.className = 'change-status';
+            statusLabel.textContent = 'К выдаче';
+            statusAmount.textContent = formatMoney(0, cur, true);
+            statusSub.textContent = 'Введите сумму сдачи для расчёта номиналов';
+            convertedEl.classList.add('hidden');
+            piecesMeta.textContent = '';
+            breakdownEl.innerHTML = '<div class="empty-state">Здесь появится точный список номиналов для сдачи</div>';
+            return;
+          }
+          changeUnits = direct;
+        }
+
+        const activeDenoms = cur.denoms
+          .filter(d => enabled[d.id])
+          .sort((a, b) => {
+            if (b.units !== a.units) return b.units - a.units;
+            return a.type === 'coin' ? -1 : 1;
+          });
+
+        let remaining = changeUnits;
+        const result = [];
+        let totalNotes = 0;
+        let totalCoins = 0;
+
+        activeDenoms.forEach(d => {
+          if (remaining >= d.units) {
+            const count = Math.floor(remaining / d.units);
+            remaining -= count * d.units;
+            result.push({ denom: d, count });
+            if (d.type === 'note') totalNotes += count;
+            else totalCoins += count;
+          }
+        });
+
+        if (remaining > 0) {
+          statusBox.className = 'change-status warn';
+          statusLabel.textContent = 'Нельзя выдать точно';
+          statusAmount.textContent = formatMoney(changeUnits, cur, true);
+          statusSub.textContent = `Не хватает мелких номиналов на остаток ${formatMoney(remaining, cur, true)}`;
+        } else {
+          statusBox.className = 'change-status ok';
+          statusLabel.textContent = 'Сдача к выдаче';
+          statusAmount.textContent = formatMoney(changeUnits, cur, true);
+          statusSub.textContent = cur.isLeaf
+            ? `Оптимально: ${totalNotes} крупных и ${totalCoins} мелких листиков`
+            : `Оптимально: ${totalNotes} купюр и ${totalCoins} монет`;
+        }
+
+        if (currentCode !== compareCode) {
+          const converted = (changeUnits / scale) * getEffectiveRate(currentCode, compareCode);
+          convertedEl.textContent = `По курсу (${targetCur.code}): ≈ ${formatFloatCurrency(converted, targetCur)}`;
+          convertedEl.classList.remove('hidden');
+        } else {
+          convertedEl.classList.add('hidden');
+        }
+
+        piecesMeta.textContent = `${totalNotes + totalCoins} шт.`;
+
+        if (result.length === 0) {
+          breakdownEl.innerHTML = '<div class="empty-state">Нет подходящих включённых номиналов для этой суммы</div>';
+          return;
+        }
+
+        const list = document.createElement('div');
+        list.className = 'change-list';
+
+        result.forEach(({ denom, count }) => {
+          const item = document.createElement('div');
+          item.className = 'change-item';
+          const kindLabel = cur.isLeaf
+            ? (denom.type === 'note' ? 'крупный лист' : 'мелкий листик')
+            : (denom.type === 'note' ? 'купюра' : 'монета');
+          const sub = count * denom.units;
+
+          item.innerHTML = `
+            <div class="change-item-left">
+              ${getBadgeHtml(denom, cur)}
+              <div>
+                <div class="denom-name">${denom.label}</div>
+                <div style="font-size: 11px; color: var(--text-muted);">${kindLabel}</div>
+              </div>
+            </div>
+            <div class="change-item-right">
+              <span class="tabular" style="font-size: 13px; color: var(--text-secondary);">${formatMoney(sub, cur, sub % scale !== 0)}</span>
+              <span class="count-pill tabular">× ${count}</span>
+            </div>
+          `;
+          list.appendChild(item);
+        });
+
+        breakdownEl.innerHTML = '';
+        breakdownEl.appendChild(list);
+      }
+
+      // Main Currency Picker Interactions
+      const pickerBtn = document.getElementById('currency-picker-btn');
+      const dropdown = document.getElementById('currency-dropdown');
+      const searchInput = document.getElementById('currency-search');
+
+      const compareBtn = document.getElementById('compare-picker-btn');
+      const compareDropdown = document.getElementById('compare-dropdown');
+      const compareSearch = document.getElementById('compare-search');
+
+      pickerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        compareDropdown.classList.add('hidden');
+        compareBtn.setAttribute('aria-expanded', 'false');
+        const isHidden = dropdown.classList.contains('hidden');
+        dropdown.classList.toggle('hidden', !isHidden);
+        pickerBtn.setAttribute('aria-expanded', String(isHidden));
+        if (isHidden) {
+          renderDropdownList('currency-list', currentCode, searchInput.value);
+          searchInput.focus();
+        }
+      });
+
+      searchInput.addEventListener('input', () => {
+        renderDropdownList('currency-list', currentCode, searchInput.value);
+      });
+
+      document.getElementById('currency-list').addEventListener('click', (e) => {
+        const opt = e.target.closest('.currency-option');
+        if (!opt) return;
+        currentCode = opt.dataset.code;
+        customPairRate = null;
+        dropdown.classList.add('hidden');
+        pickerBtn.setAttribute('aria-expanded', 'false');
+        searchInput.value = '';
+        applyCurrencyUI();
+        saveAppState();
+      });
+
+      // Compare Currency Picker Interactions
+      compareBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.add('hidden');
+        pickerBtn.setAttribute('aria-expanded', 'false');
+        const isHidden = compareDropdown.classList.contains('hidden');
+        compareDropdown.classList.toggle('hidden', !isHidden);
+        compareBtn.setAttribute('aria-expanded', String(isHidden));
+        if (isHidden) {
+          renderDropdownList('compare-list', compareCode, compareSearch.value);
+          compareSearch.focus();
+        }
+      });
+
+      compareSearch.addEventListener('input', () => {
+        renderDropdownList('compare-list', compareCode, compareSearch.value);
+      });
+
+      document.getElementById('compare-list').addEventListener('click', (e) => {
+        const opt = e.target.closest('.currency-option');
+        if (!opt) return;
+        compareCode = opt.dataset.code;
+        customPairRate = null;
+        compareDropdown.classList.add('hidden');
+        compareBtn.setAttribute('aria-expanded', 'false');
+        compareSearch.value = '';
+        updateComparisonUI();
+        calculateChange();
+        saveAppState();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('currency-picker').contains(e.target)) {
+          dropdown.classList.add('hidden');
+          pickerBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (!document.getElementById('compare-picker').contains(e.target)) {
+          compareDropdown.classList.add('hidden');
+          compareBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Mode switching
+      function switchMode(mode) {
+        activeMode = mode;
+        document.getElementById('tab-counter').classList.toggle('active', mode === 'counter');
+        document.getElementById('tab-cashier').classList.toggle('active', mode === 'cashier');
+        document.getElementById('view-counter').classList.toggle('hidden', mode !== 'counter');
+        document.getElementById('view-cashier').classList.toggle('hidden', mode !== 'cashier');
+        if (mode === 'cashier') {
+          calculateChange();
+        }
+        saveAppState();
+      }
+
+      document.getElementById('tab-counter').addEventListener('click', () => switchMode('counter'));
+      document.getElementById('tab-cashier').addEventListener('click', () => switchMode('cashier'));
+
+      document.getElementById('btn-to-cashier').addEventListener('click', () => {
+        const cur = getCurrency();
+        const total = updateCounterTotals();
+        switchMode('cashier');
+        switchCashierSubmode('purchase');
+        if (total > 0) {
+          const val = total / Math.pow(10, cur.decimals);
+          document.getElementById('input-paid').value = cur.decimals === 0
+            ? String(val)
+            : val.toFixed(cur.decimals).replace('.', ',');
+          calculateChange();
+          showToast('Сумма перенесена в «Дано покупателем»');
+        }
+      });
+
+      document.getElementById('btn-pull-counter').addEventListener('click', () => {
+        const cur = getCurrency();
+        const total = updateCounterTotals();
+        const val = total / Math.pow(10, cur.decimals);
+        document.getElementById('input-paid').value = cur.decimals === 0
+          ? String(val)
+          : val.toFixed(cur.decimals).replace('.', ',');
+        calculateChange();
+        showToast('Взято из подсчёта суммы');
+      });
+
+      function switchCashierSubmode(sub) {
+        cashierSubmode = sub;
+        document.getElementById('subtab-purchase').classList.toggle('active', sub === 'purchase');
+        document.getElementById('subtab-direct').classList.toggle('active', sub === 'direct');
+        document.getElementById('cashier-purchase-fields').classList.toggle('hidden', sub !== 'purchase');
+        document.getElementById('cashier-direct-fields').classList.toggle('hidden', sub !== 'direct');
+        calculateChange();
+        saveAppState();
+      }
+
+      document.getElementById('subtab-purchase').addEventListener('click', () => switchCashierSubmode('purchase'));
+      document.getElementById('subtab-direct').addEventListener('click', () => switchCashierSubmode('direct'));
+
+      // Cashier inputs
+      ['input-cost', 'input-paid', 'input-direct-change'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          calculateChange();
+          saveAppState();
+        });
+      });
+
+      document.getElementById('quick-chips-container').addEventListener('click', (e) => {
+        const cur = getCurrency();
+        const scale = Math.pow(10, cur.decimals);
+        const addBtn = e.target.closest('[data-add-paid]');
+        if (addBtn) {
+          const addMajor = parseFloat(addBtn.dataset.addPaid);
+          const current = parseMoneyInput(document.getElementById('input-paid').value, cur);
+          const next = current + Math.round(addMajor * scale);
+          const val = next / scale;
+          document.getElementById('input-paid').value = cur.decimals === 0
+            ? String(val)
+            : val.toFixed(cur.decimals).replace('.', ',').replace(/,0+$/, '');
+          calculateChange();
+          return;
+        }
+        if (e.target.id === 'btn-exact-paid') {
+          const cost = parseMoneyInput(document.getElementById('input-cost').value, cur);
+          const val = cost / scale;
+          document.getElementById('input-paid').value = cost > 0
+            ? (cur.decimals === 0 ? String(val) : val.toFixed(cur.decimals).replace('.', ',').replace(/,0+$/, ''))
+            : '0';
+          calculateChange();
+        }
+      });
+
+      document.getElementById('btn-clear-cashier').addEventListener('click', () => {
+        document.getElementById('input-cost').value = '';
+        document.getElementById('input-paid').value = '';
+        document.getElementById('input-direct-change').value = '';
+        calculateChange();
+        saveAppState();
+        showToast('Поля кассы очищены');
+      });
+
+      // Theme switcher
+      document.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          applyTheme(btn.dataset.themeChoice);
+          saveAppState();
+        });
+      });
+
+      // Sync / Cross-device Transfer Modal
+      const syncModal = document.getElementById('sync-modal');
+      const syncTextarea = document.getElementById('sync-code-input');
+
+      document.getElementById('btn-open-sync').addEventListener('click', () => {
+        try {
+          syncTextarea.value = encodeTransferCode(serializeAppState());
+        } catch (e) {
+          syncTextarea.value = '';
+        }
+        syncModal.classList.remove('hidden');
+      });
+
+      document.getElementById('sync-modal-close').addEventListener('click', () => {
+        syncModal.classList.add('hidden');
+      });
+
+      syncModal.addEventListener('click', (e) => {
+        if (e.target === syncModal) syncModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-copy-sync-code').addEventListener('click', () => {
+        const text = syncTextarea.value.trim();
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Код переноса скопирован')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      document.getElementById('btn-apply-sync-code').addEventListener('click', () => {
+        const raw = syncTextarea.value.trim();
+        if (!raw) {
+          showToast('Вставьте код переноса');
+          return;
+        }
+        try {
+          const parsed = raw.startsWith('{') ? JSON.parse(raw) : decodeTransferCode(raw);
+          applyImportedState(parsed, true);
+          syncModal.classList.add('hidden');
+        } catch (e) {
+          showToast('Неверный код сохранения');
+        }
+      });
+
+      document.getElementById('btn-export-file').addEventListener('click', () => {
+        try {
+          const blob = new Blob([JSON.stringify(serializeAppState(), null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'currency-calculator-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Файл сохранения скачан');
+        } catch (e) {
+          showToast('Не удалось скачать файл');
+        }
+      });
+
+      document.getElementById('btn-import-file').addEventListener('click', () => {
+        document.getElementById('import-file-input').click();
+      });
+
+      document.getElementById('import-file-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            applyImportedState(parsed, true);
+            syncModal.classList.add('hidden');
+          } catch (err) {
+            showToast('Не удалось прочитать файл');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Reset All Confirmation Modal
+      const resetModal = document.getElementById('reset-modal');
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+      });
+
+      document.getElementById('reset-modal-close').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+      });
+
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) resetModal.classList.add('hidden');
+      });
+
+      document.getElementById('btn-confirm-reset-all').addEventListener('click', () => {
+        Object.keys(countsByCurrency).forEach(code => delete countsByCurrency[code]);
+        Object.keys(enabledByCurrency).forEach(code => delete enabledByCurrency[code]);
+        customPairRate = null;
+        document.getElementById('input-cost').value = '';
+        document.getElementById('input-paid').value = '';
+        document.getElementById('input-direct-change').value = '';
+        ensureCurrencyState(currentCode);
+        applyCurrencyUI();
+        saveAppState();
+        resetModal.classList.add('hidden');
+        showToast('Все значения сброшены');
+      });
+
+      // Init
+      applyTheme('system');
+      const restored = loadSavedAppState();
+      if (!restored) {
+        ensureCurrencyState(currentCode);
+        applyCurrencyUI();
+      }
+      initRatesAutoUpdate();
+    })();
+  </script>
+</body>
+</html>
